@@ -61,6 +61,8 @@ resto va por su tool, que es lo que hace el dato consultable:
 | Commit, PR, repo | `link_repo` |
 | Decisión tomada | `record_decision` |
 | Criterio de aceptación | `propose_criterion` |
+| Corregir lo tuyo que sigue propuesto | `edit_criterion` · `edit_decision` |
+| Corregir o cambiar algo ya aceptado | `propose_criterion` · `record_decision` con `supersedes` = su id |
 | Caso de prueba / veredicto | `add_test_case` · `mark_test_case` |
 | Épica → historia → subtarea | `set_task_hierarchy` |
 | Estimación, fechas, detalles | `set_task_details` |
@@ -72,11 +74,17 @@ resto va por su tool, que es lo que hace el dato consultable:
 
 ## 4. Reglas duras
 
-- **Declara `agent_model`** al comentar, reportar avance, bloqueo o verificación, si conoces el
-  modelo con el que trabajas. Es la trazabilidad de identidad IA: los aportes del MCP ya quedan
-  con procedencia `ia` automáticamente, así que **no firmes ni dupliques** la autoría.
-- **No auto-apruebes lo tuyo.** `review_criterion`, `review_decision` y
-  `review_task_proposal` son del humano. Tú propones.
+- **Declara tu modelo una vez**, al empezar, con `whoami(agent_model=...)`: el servidor lo
+  recuerda y lo pone en todo lo que hagas en la sesión. Es la trazabilidad de identidad IA: lo
+  que escribe el MCP ya queda con procedencia `ia`, así que **no firmes ni dupliques** la autoría.
+- **No auto-apruebes lo tuyo.** `review_criterion`, `review_decision`, `review_task_proposal`,
+  `retire_criterion` y `retire_decision` son del humano: úsalas solo si te lo piden. Tú propones.
+- **Lo aceptado no se reescribe.** Si un criterio o una decisión aceptados están mal o dejaron de
+  valer, propón el bueno con `supersedes`: lo oficial no cambia hasta que una persona lo acepte, y
+  entonces el viejo queda retirado y enlazado al nuevo. `edit_*` solo corrige lo que sigue
+  propuesto.
+- **Escribe `<`, `>` y `&` tal cual**, no `&lt;` ni `&amp;`: los textos no son HTML. El MCP las
+  convierte fuera del código y te avisa en la respuesta.
 - **Antes de borrar**, el MCP pregunta de verdad (elicitation). No fuerces borrados de tarjetas,
   columnas o notas ajenas.
 - **El WAF de producción** devuelve 403 «Blocked» si un texto contiene patrones tipo comando
