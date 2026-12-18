@@ -1,6 +1,6 @@
 ---
 name: foundry-tablero
-description: El rito de trabajar contra un tablero de Foundry por el MCP foundry-boards, en cualquier proyecto — ubicarse (a qué backend apunta, qué tablero, qué columnas), mover la tarjeta al empezar, dejar avance y verificación con el commit al entregar, y registrar cada dato en su flujo. Cargar al empezar una tarea, al preguntar qué sigue, o antes de comentar/actualizar tarjetas.
+description: Trabajar con tarjetas de Foundry por el MCP foundry-boards en cualquier proyecto y cliente. Usar al planificar, crear o editar historias, redactar descripciones y comentarios en Markdown, registrar avances y verificaciones o consultar qué sigue en el tablero.
 ---
 
 # Skill: foundry-tablero
@@ -11,13 +11,13 @@ Foundry), que se apoya en ésta.
 
 ## 0. Antes de nada: ¿hay tablero?
 
-- Si las tools `mcp__foundry-boards__*` **no aparecen**, el MCP no está conectado: dilo en una
+- Si las herramientas de `foundry-boards` (también `foundry_boards`) **no aparecen**, el MCP no está conectado: dilo en una
   línea y sigue con el trabajo sin tablero. No lo intentes ni inventes ids.
 - Si aparecen, `whoami` dice **quién eres, no contra qué backend**: eso lo dicen los datos
   (`list_spaces`). El endpoint sale de `FOUNDRY_API_BASE`, en el `env` de la entrada
   `foundry-boards` (el `.mcp.json` del proyecto o `~/.claude.json`); sin él, el MCP apunta a
   **producción**. Si hay varias entradas, la de ámbito local le gana al `.mcp.json`. Solo cambia
-  **al reiniciar Claude Code**: si estás operando contra producción, actúa como tal.
+  **al reiniciar el cliente MCP**: si estás operando contra producción, actúa como tal.
 
 ## 1. Ubicarse (no supongas nada)
 
@@ -50,7 +50,61 @@ Una tarjeta creada sin `column` nace en la columna de entrada del tablero.
 6. **Hallazgos colaterales** (bugs, deudas) — tarjeta nueva con `create_task`, con el
    cómo-reproducir en la descripción. No se arreglan en silencio ni se pierden.
 
-## 3. Cada dato en su flujo (no aplanar en markdown)
+## 3. Cómo escribir para quien abre la tarjeta
+
+Empieza por la idea principal, legible también en la vista resumida del tablero. Si cabe
+en una frase, úsala sola. Con varias ideas, separa los bloques con una línea en blanco.
+Elige solo los apartados que aporten información.
+
+- **Descripción de historia o tarea.** Explica quién necesita qué y para qué. Usa
+  `## Alcance` y `## Fuera de alcance` si ayudan a delimitar el trabajo.
+- **Incidencia.** Indica el impacto. En `## Cómo reproducirlo` numera los pasos.
+  Distingue el resultado observado del esperado.
+- **Comentario o avance.** Abre con el cambio o la pregunta. Usa viñetas para puntos
+  independientes. Identifica lo pendiente y qué permitiría resolverlo, si lo hay.
+- **Verificación.** Di qué se comprobó, en qué entorno y con qué resultado.
+  Distingue lo observado de lo que falta probar. Usa `status` y `url` para el veredicto
+  y la evidencia. Conserva `checklist`, `repo_url` y demás datos en sus campos.
+
+Usa Markdown en `description`, `content`, `detail` o `reason`. El título de la tarjeta
+es texto simple. Usa `##` para secciones y `###` para subdivisiones. Reserva **negritas**
+para términos clave y numeración para secuencias. Evita secciones vacías, firmas y
+repetir la misma información en varios campos. Respeta el formato que pida la persona.
+
+**Ejemplo de verificación parcial**
+
+```markdown
+El archivo se descarga en escritorio. Falta comprobar la descarga en móvil.
+
+## Pruebas en el emulador
+
+- La exportación conservó las 12 filas.
+- El archivo vacío mostró el aviso esperado.
+
+## Siguiente paso
+
+Repetir la descarga en un teléfono.
+```
+
+Si la herramienta anuncia `sections` puedes enviar la frase inicial en el campo de texto
+y delegar el formato al MCP. Cada título agrupa texto Markdown o una lista de viñetas.
+Este ejemplo muestra los argumentos de texto de `report_progress`.
+
+```json
+{
+  "content": "La exportación ya está disponible en pruebas.",
+  "sections": {
+    "Cambios": ["Se conservan los filtros.", "Se respeta el orden de las filas."],
+    "Cómo probarlo": "1. Aplica un filtro.\n2. Descarga el archivo."
+  }
+}
+```
+
+Si `sections` no aparece en el esquema, envía el Markdown completo en el campo habitual.
+Elige una sola vía para cada bloque. En `edit_task`, `description` se reemplaza entera.
+Lee la versión actual y conserva lo que no se te haya pedido modificar.
+
+## 4. Cada dato en su flujo
 
 Es el error más repetido: volcarlo todo en la descripción. El markdown lleva **el qué**; el
 resto va por su tool, que es lo que hace el dato consultable:
@@ -72,7 +126,7 @@ resto va por su tool, que es lo que hace el dato consultable:
 
 `meta` es solo para contexto efímero.
 
-## 4. Reglas duras
+## 5. Reglas duras
 
 - **Declara tu modelo una vez**, al empezar, con `whoami(agent_model=...)`: el servidor lo
   recuerda y lo pone en todo lo que hagas en la sesión. Es la trazabilidad de identidad IA: lo

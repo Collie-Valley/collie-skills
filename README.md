@@ -15,6 +15,14 @@ La primera línea da de alta el marketplace (una vez por máquina); la segunda i
 A partir de ahí las skills se cargan solas cuando la tarea las pide, y se actualizan con
 `/plugin marketplace update collie-skills`.
 
+## Uso compartido en Codex y otros clientes
+
+La guía [foundry-tablero](plugins/foundry/skills/foundry-tablero/SKILL.md) también sirve
+para clientes que cargan habilidades desde carpetas. Enlaza esa carpeta en el directorio
+de habilidades del cliente, por ejemplo `~/.agents/skills/foundry-tablero` en Codex.
+Así los clientes pueden leer el mismo archivo. Los hooks del plugin son específicos de
+Claude Code. La guía admite Markdown directo con versiones anteriores del MCP.
+
 ## Qué hay dentro
 
 ### Plugin `foundry`

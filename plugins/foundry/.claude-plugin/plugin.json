@@ -1,7 +1,7 @@
 {
   "name": "foundry",
   "displayName": "Foundry",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Trabajar contra los tableros de Foundry por el MCP foundry-boards, en cualquier proyecto.",
   "author": {
     "name": "Collie Valley",
